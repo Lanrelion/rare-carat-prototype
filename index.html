@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Rare Carat — Recommendation & Comparison Prototype</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap');
+
+  :root{
+    --brand:#4a55e0;
+    --brand-dark:#3640b0;
+    --brand-bg:#eef0fc;
+    --ink:#1b1c28;
+    --muted:#6c7080;
+    --line:#e7e8f0;
+    --paper:#ffffff;
+    --paper-dim:#f7f8fc;
+    --card:#ffffff;
+    --green:#1f7a4d;
+    --green-bg:#e8f5ee;
+    --amber:#b5650a;
+    --amber-bg:#fdf1e1;
+    --shadow:0 1px 2px rgba(20,20,40,0.04), 0 8px 24px rgba(20,20,40,0.06);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{background:var(--paper-dim);color:var(--ink);font-family:'Inter',sans-serif;-webkit-font-smoothing:antialiased;padding-bottom:90px;}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 28px 80px;}
+
+  /* ---------- Top nav ---------- */
+  .topnav{
+    background:var(--paper);border-bottom:1px solid var(--line);padding:18px 28px;
+    display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:30;
+  }
+  .logo{display:flex;align-items:center;gap:7px;font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:19px;color:var(--brand);cursor:pointer;user-select:none;}
+  .logo svg{width:20px;height:20px;}
+  .steps{display:flex;align-items:center;gap:8px;}
+  .step{font-size:12px;font-weight:600;color:var(--muted);padding:6px 12px;border-radius:20px;border:1px solid var(--line);background:var(--paper-dim);}
+  .step.active{color:var(--brand-dark);border-color:var(--brand);background:var(--brand-bg);}
+  .step-arrow{color:var(--line);font-size:12px;}
+  .startover{font-size:12px;color:var(--muted);cursor:pointer;font-weight:600;}
+  .startover:hover{color:var(--ink);}
+
+  .view{display:none;}
+  .view.active{display:block;}
+
+  /* ---------- Home ---------- */
+  .home-hero{margin-top:60px;text-align:center;}
+  .home-hero h1{font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:30px;margin:0 0 10px;}
+  .home-hero p{color:var(--muted);font-size:14px;margin:0 0 26px;}
+  .home-cta{
+    display:inline-block;background:var(--brand);color:#fff;border:none;border-radius:10px;
+    padding:14px 30px;font-size:14.5px;font-weight:700;cursor:pointer;
+  }
+  .home-cta:hover{background:var(--brand-dark);}
+
+  /* ---------- Touchpoint label ---------- */
+  .tp-label{
+    display:inline-flex;align-items:center;gap:6px;font-size:10.5px;font-weight:700;letter-spacing:0.6px;
+    text-transform:uppercase;color:var(--brand-dark);background:var(--brand-bg);border:1px solid var(--brand);
+    padding:4px 10px;border-radius:20px;margin:30px 0 12px;
+  }
+
+  /* ---------- Filter bar ---------- */
+  .filterbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:14px 0 6px;}
+  .filterbar .label{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-right:4px;}
+  .chip{background:var(--paper-dim);border:1px solid var(--line);border-radius:20px;padding:6px 14px;font-size:12.5px;color:var(--ink);}
+  .chip.active{border-color:var(--brand);background:var(--brand-bg);color:var(--brand-dark);}
+  .filternote{font-size:11.5px;color:var(--muted);margin:8px 2px 0;font-style:italic;}
+
+  .section-label{display:flex;align-items:baseline;gap:10px;margin:34px 0 4px;}
+  .section-label h2{font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:19px;margin:0;}
+  .section-label .count{font-size:12px;color:var(--muted);}
+  .section-sub{font-size:13px;color:var(--muted);margin:0 0 18px;max-width:620px;line-height:1.5;}
+
+  /* ---------- Card grid ---------- */
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+  @media (max-width:900px){ .grid{grid-template-columns:repeat(2,1fr);} }
+  @media (max-width:600px){ .grid{grid-template-columns:1fr;} }
+  .full-list{max-height:0;overflow:hidden;transition:max-height 0.4s ease;}
+  .full-list.open{max-height:3000px;}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column;transition:transform 0.15s ease, box-shadow 0.15s ease;}
+  .card:hover{transform:translateY(-3px);box-shadow:0 4px 8px rgba(20,20,40,0.06),0 14px 30px rgba(20,20,40,0.09);}
+  .card.in-compare{outline:2px solid var(--brand);}
+  .card-media{height:120px;background:linear-gradient(135deg,#eef0fc,#e3e6fa);display:flex;align-items:center;justify-content:center;position:relative;}
+  .card-media svg{width:40px;height:40px;opacity:0.85;}
+  .badge{position:absolute;top:10px;left:10px;font-size:10.5px;font-weight:700;letter-spacing:0.3px;text-transform:uppercase;padding:5px 10px;border-radius:20px;}
+  .badge.value{background:var(--brand-bg);color:var(--brand-dark);}
+  .badge.budget{background:var(--green-bg);color:var(--green);}
+  .badge.upgrade{background:var(--amber-bg);color:var(--amber);}
+
+  .card-body{padding:16px 16px 18px;display:flex;flex-direction:column;flex:1;}
+  .spec{font-size:13.5px;font-weight:700;margin-bottom:2px;}
+  .price-row{display:flex;align-items:baseline;gap:8px;margin-bottom:10px;}
+  .price{font-family:'Plus Jakarta Sans',sans-serif;font-size:20px;font-weight:800;}
+  .price-note{font-size:11.5px;color:var(--muted);}
+
+  .explain{
+    font-size:12.5px;line-height:1.5;color:#33344a;background:var(--paper-dim);border-left:3px solid var(--brand);
+    padding:9px 11px;border-radius:0 6px 6px 0;margin-bottom:12px;
+  }
+  .explain .q{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.3px;color:var(--brand-dark);display:block;margin-bottom:3px;}
+
+  .actions{display:flex;gap:8px;margin-top:auto;}
+  .btn{flex:1;border-radius:8px;padding:9px 0;font-size:12px;font-weight:700;text-align:center;cursor:pointer;border:1px solid var(--line);background:var(--card);transition:background 0.15s ease, border-color 0.15s ease;user-select:none;}
+  .btn:hover{background:var(--paper-dim);}
+  .btn.primary{background:var(--ink);color:#fff;border-color:var(--ink);}
+  .btn.primary:hover{background:#000;}
+  .btn.compare.added{background:var(--brand);color:#fff;border-color:var(--brand);}
+
+  .footnote{margin-top:46px;padding-top:20px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);line-height:1.6;max-width:680px;}
+  .footnote b{color:var(--ink);}
+
+  .divider-row{display:flex;align-items:center;gap:14px;margin:40px 0 18px;}
+  .divider-row .line{flex:1;height:1px;background:var(--line);}
+  .divider-row .toggle{font-size:12.5px;font-weight:700;color:var(--ink);background:none;border:1px solid var(--line);border-radius:20px;padding:8px 16px;cursor:pointer;display:flex;align-items:center;gap:6px;white-space:nowrap;}
+  .divider-row .toggle:hover{background:var(--paper);}
+  .chevron{transition:transform 0.2s ease;display:inline-block;}
+  .chevron.rot{transform:rotate(180deg);}
+
+  /* ---------- Floating compare bar ---------- */
+  .compare-bar{
+    position:fixed;left:0;right:0;bottom:0;background:var(--ink);color:#fff;
+    transform:translateY(100%);transition:transform 0.25s ease;z-index:40;
+  }
+  .compare-bar.show{transform:translateY(0);}
+  .compare-bar-inner{max-width:1080px;margin:0 auto;padding:14px 28px;display:flex;align-items:center;justify-content:space-between;gap:16px;}
+  .compare-chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+  .compare-chip{background:rgba(255,255,255,0.12);border-radius:16px;padding:5px 10px 5px 12px;font-size:12px;display:flex;align-items:center;gap:6px;}
+  .compare-chip .x{cursor:pointer;opacity:0.7;font-weight:700;}
+  .compare-chip .x:hover{opacity:1;}
+  .compare-bar button{background:var(--brand);color:#fff;border:none;border-radius:8px;padding:10px 20px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;}
+  .compare-bar button:hover{background:#5e68e8;}
+  .compare-hint{font-size:11.5px;color:rgba(255,255,255,0.6);}
+
+  /* ---------- Compare screen ---------- */
+  .compare-head{margin:30px 0 18px;}
+  .compare-head h2{font-family:'Plus Jakarta Sans',sans-serif;font-size:24px;margin:0 0 6px;}
+  .compare-head p{color:var(--muted);font-size:13.5px;margin:0;max-width:600px;line-height:1.5;}
+
+  .ctable{width:100%;border-collapse:collapse;background:var(--paper);border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:var(--shadow);}
+  .ctable th, .ctable td{padding:14px 16px;text-align:left;border-bottom:1px solid var(--line);font-size:13.5px;}
+  .ctable th{background:var(--paper-dim);font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;}
+  .ctable td.rowlabel{font-weight:600;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:0.3px;background:var(--paper-dim);width:140px;}
+  .ctable .price-cell{font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:16px;}
+  .ctable .meaning-row td{background:var(--brand-bg);font-size:12.5px;color:var(--brand-dark);line-height:1.5;vertical-align:top;}
+  .ctable .baseline-tag{font-size:10px;text-transform:uppercase;font-weight:700;color:var(--green);}
+  .ctable .view-cell .btn{display:inline-block;width:auto;padding:7px 14px;}
+
+  .compare-summary{
+    margin-top:22px;background:var(--paper);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);
+    padding:18px 20px;font-size:13.5px;line-height:1.6;
+  }
+  .compare-summary b{display:block;font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;margin-bottom:6px;}
+
+  /* ---------- PDP ---------- */
+  .pdp-grid{display:grid;grid-template-columns:340px 1fr;gap:32px;margin-top:30px;}
+  @media (max-width:760px){ .pdp-grid{grid-template-columns:1fr;} }
+  .pdp-media{
+    height:300px;border-radius:14px;background:linear-gradient(135deg,#eef0fc,#e3e6fa);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .pdp-media svg{width:90px;height:90px;opacity:0.85;}
+  .pdp-info h2{font-family:'Plus Jakarta Sans',sans-serif;font-size:24px;margin:0 0 6px;}
+  .pdp-price{font-family:'Plus Jakarta Sans',sans-serif;font-size:28px;font-weight:800;margin:0 0 18px;}
+  .pdp-spectable{width:100%;border-collapse:collapse;margin-bottom:20px;}
+  .pdp-spectable td{padding:8px 0;border-bottom:1px solid var(--line);font-size:13.5px;}
+  .pdp-spectable td:first-child{color:var(--muted);width:40%;}
+  .pdp-spectable td:last-child{font-weight:700;text-align:right;}
+  .pdp-fit{
+    background:var(--brand-bg);border:1px solid var(--brand);border-radius:10px;padding:14px 16px;margin-bottom:22px;
+  }
+  .pdp-fit .q{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.3px;color:var(--brand-dark);display:block;margin-bottom:4px;}
+  .pdp-fit p{margin:0;font-size:13px;color:#33344a;line-height:1.5;}
+  .pdp-cta{background:var(--ink);color:#fff;border:none;border-radius:10px;padding:13px 26px;font-size:14px;font-weight:700;cursor:pointer;}
+  .pdp-cta:hover{background:#000;}
+
+  /* ---------- No-redesign stub screens ---------- */
+  .stub{
+    max-width:520px;margin:60px auto 0;text-align:center;
+    border:2px dashed var(--line);border-radius:14px;padding:46px 30px;background:var(--paper);
+  }
+  .stub .tag{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--muted);background:var(--paper-dim);border:1px solid var(--line);padding:4px 10px;border-radius:14px;display:inline-block;margin-bottom:16px;}
+  .stub h2{font-family:'Plus Jakarta Sans',sans-serif;font-size:21px;margin:0 0 10px;}
+  .stub p{color:var(--muted);font-size:13.5px;line-height:1.6;margin:0 0 22px;}
+  .stub .btn{display:inline-block;width:auto;padding:12px 24px;}
+
+  .footnote-top{
+    max-width:680px;margin:34px auto 0;background:var(--amber-bg);border:1px solid var(--amber);
+    border-radius:10px;padding:14px 18px;font-size:12.5px;color:#7a4607;line-height:1.55;
+  }
+</style>
+</head>
+<body>
+
+<div class="topnav">
+  <div class="logo" onclick="startOver()">
+    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 8L7 3H17L21 8L12 21L3 8Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M9 3C9 3 10 5 12 5C14 5 15 3 15 3" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg>
+    rare carat
+  </div>
+  <div class="steps">
+    <div class="step" id="navResults">Results</div>
+    <span class="step-arrow">→</span>
+    <div class="step" id="navCompare">Compare</div>
+    <span class="step-arrow">→</span>
+    <div class="step" id="navPdp">Diamond</div>
+    <span class="step-arrow">→</span>
+    <div class="step" id="navSetting">Setting (existing)</div>
+  </div>
+  <div class="startover" onclick="startOver()">Start over</div>
+</div>
+
+<div class="wrap">
+
+  <!-- ===================== HOME ===================== -->
+  <section class="view active" id="view-home">
+    <div class="home-hero">
+      <h1>Find diamonds you can compare with confidence</h1>
+      <p>This prototype starts after search &amp; filters — that part is unchanged. The new work begins at your results.</p>
+      <button class="home-cta" onclick="goResults()">Begin with Diamond →</button>
+    </div>
+  </section>
+
+  <!-- ===================== SCREEN 1: FILTERED RESULTS ===================== -->
+  <section class="view" id="view-results">
+    <div class="tp-label">New: "Why is this recommended?"</div>
+    <div class="filterbar">
+      <span class="label">Filters (existing)</span>
+      <span class="chip active">Oval</span>
+      <span class="chip active">VS2+</span>
+      <span class="chip active">$1,200–$2,200</span>
+      <span class="chip">Lab Grown</span>
+      <span class="chip">+ Add filter</span>
+    </div>
+    <div class="filternote">42 diamonds match these filters — search, filters, and ranking are unchanged.</div>
+
+    <div class="section-label"><h2>Recommended for you</h2><span class="count">3 of 42 shown</span></div>
+    <p class="section-sub">Same badges as today — each now carries a short, plain-language reason. Select up to 3 to compare side by side.</p>
+    <div class="grid" id="curatedGrid"></div>
+
+    <div class="divider-row">
+      <div class="line"></div>
+      <button class="toggle" onclick="toggleFullList()">
+        <span id="fullToggleLabel">View more matching diamonds</span>
+        <span class="chevron" id="fullChev">▾</span>
+      </button>
+      <div class="line"></div>
+    </div>
+    <div class="full-list grid" id="fullGrid"></div>
+
+    <div class="footnote">
+      <b>What's deliberately unchanged:</b> the filters, AI Quality &amp; Value Scores, and default ordering. Every card below the fold renders in the identical layout used today — only the explanation line is new, and only on the three recommended picks. (Showing 15 of 42 as a representative sample for this prototype.)
+    </div>
+  </section>
+
+  <!-- ===================== SCREEN 2: COMPARE ===================== -->
+  <section class="view" id="view-compare">
+    <div class="tp-label">New: Trade-off Explanations</div>
+    <div class="compare-head">
+      <h2>Comparing your selected diamonds</h2>
+      <p>Same specification table you have today — each row that differs now includes a plain-language read on whether it matters.</p>
+    </div>
+    <div id="compareTableWrap"></div>
+    <div class="compare-summary" id="compareSummary"></div>
+  </section>
+
+  <!-- ===================== SCREEN 3: PDP ===================== -->
+  <section class="view" id="view-pdp">
+    <div class="tp-label">New: Why This Fits</div>
+    <div class="pdp-grid">
+      <div class="pdp-media" id="pdpMedia"></div>
+      <div class="pdp-info">
+        <h2 id="pdpSpec">—</h2>
+        <div class="pdp-price" id="pdpPrice">—</div>
+        <table class="pdp-spectable" id="pdpSpecTable"></table>
+        <div class="pdp-fit" id="pdpFit"></div>
+        <button class="pdp-cta" onclick="goSettingStub()">Continue to setting selection →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== SCREEN 4: SETTING (NO REDESIGN) ===================== -->
+  <section class="view" id="view-setting-stub">
+    <div class="footnote-top">This screen is intentionally left as a placeholder. Setting selection wasn't identified as a source of friction in the brief, so it isn't redesigned here — only referenced to show the journey continues.</div>
+    <div class="stub">
+      <span class="tag">No redesign</span>
+      <h2>Setting Selection</h2>
+      <p>This is the existing Rare Carat setting-selection experience, unchanged. The diamond you just chose carries forward into it exactly as it does today.</p>
+      <div class="btn primary" onclick="goCheckoutStub()" style="display:inline-block;width:auto;padding:12px 24px;">Continue to Cart &amp; Checkout (existing) →</div>
+    </div>
+  </section>
+
+  <!-- ===================== SCREEN 5: CHECKOUT (NO REDESIGN) ===================== -->
+  <section class="view" id="view-checkout-stub">
+    <div class="stub">
+      <span class="tag">No redesign</span>
+      <h2>Cart &amp; Checkout</h2>
+      <p>Also unchanged. The prototype's scope ends at the diamond product page — everything from here on is today's existing experience.</p>
+      <div class="btn primary" onclick="startOver()" style="display:inline-block;width:auto;padding:12px 24px;">Start over →</div>
+    </div>
+  </section>
+
+</div>
+
+<!-- Floating compare bar -->
+<div class="compare-bar" id="compareBar">
+  <div class="compare-bar-inner">
+    <div class="compare-chips" id="compareChips"></div>
+    <button id="compareGoBtn" onclick="goCompare()" disabled>Compare selected →</button>
+  </div>
+</div>
+
+<script>
+/* ---------------- Data ---------------- */
+const CLARITY_RANK = {FL:10, IF:9, VVS1:8, VVS2:7, VS1:6, VS2:5, SI1:4, SI2:3, I1:2};
+
+const CURATED = [
+  { id:'c0', badge:'Overall Pick', badgeClass:'value', carat:1.51, shape:'Oval', color:'D', clarity:'VS2', cut:'Excellent', price:1650,
+    explanation:'Offers the best balance between quality and price within your selected criteria.',
+    fit:'This is your Overall Pick because it matches the cut and clarity of pricier options in your filtered results, without paying for carat weight you likely won\'t notice.' },
+  { id:'c1', badge:'Highest Quality', badgeClass:'upgrade', carat:1.50, shape:'Oval', color:'E', clarity:'VS1', cut:'Excellent', price:1840,
+    explanation:'Recommended if maximizing brilliance is your priority.',
+    fit:'This is Highest Quality because its VS1 clarity and E color sit closer to flawless than any other diamond in your filtered set — the priority here is brilliance, not price.' },
+  { id:'c2', badge:'Lowest Price', badgeClass:'budget', carat:1.42, shape:'Oval', color:'F', clarity:'VS2', cut:'Very Good', price:1310,
+    explanation:'Delivers the biggest savings while staying within your selected filters.',
+    fit:'This is Lowest Price because it\'s the most affordable diamond that still clears every filter you set — nothing here falls below your stated quality bar.' }
+];
+
+const FULL = [
+  { id:'f0', carat:1.49, shape:'Oval', color:'E', clarity:'VS2', cut:'Excellent', price:1720 },
+  { id:'f1', carat:1.55, shape:'Oval', color:'F', clarity:'VS1', cut:'Excellent', price:1880 },
+  { id:'f2', carat:1.40, shape:'Oval', color:'D', clarity:'SI1', cut:'Very Good', price:1290 },
+  { id:'f3', carat:1.60, shape:'Oval', color:'G', clarity:'VS2', cut:'Good', price:1940 },
+  { id:'f4', carat:1.47, shape:'Oval', color:'F', clarity:'VS2', cut:'Excellent', price:1610 },
+  { id:'f5', carat:1.52, shape:'Oval', color:'E', clarity:'SI1', cut:'Very Good', price:1540 },
+  { id:'f6', carat:1.63, shape:'Oval', color:'G', clarity:'VS1', cut:'Excellent', price:2050 },
+  { id:'f7', carat:1.44, shape:'Oval', color:'D', clarity:'VS2', cut:'Excellent', price:1580 },
+  { id:'f8', carat:1.58, shape:'Oval', color:'F', clarity:'SI1', cut:'Good', price:1790 },
+  { id:'f9', carat:1.41, shape:'Oval', color:'E', clarity:'VS1', cut:'Excellent', price:1450 },
+  { id:'f10', carat:1.65, shape:'Oval', color:'G', clarity:'VS2', cut:'Very Good', price:2110 },
+  { id:'f11', carat:1.46, shape:'Oval', color:'D', clarity:'SI1', cut:'Good', price:1390 }
+];
+
+const ALL = [...CURATED, ...FULL];
+function findById(id){ return ALL.find(d => d.id === id); }
+function specStr(d){ return `${d.carat.toFixed(2)}ct ${d.shape} · ${d.color} · ${d.clarity}`; }
+function fmt(n){ return '$' + n.toLocaleString(); }
+
+/* ---------------- View routing ---------------- */
+function showView(id){
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+function updateNav(active){
+  ['navResults','navCompare','navPdp','navSetting'].forEach(s => document.getElementById(s).classList.remove('active'));
+  if(active) document.getElementById(active).classList.add('active');
+}
+function startOver(){
+  compareSet = [];
+  renderCompareBar();
+  document.querySelectorAll('.card.in-compare').forEach(c => c.classList.remove('in-compare'));
+  document.querySelectorAll('.btn.compare').forEach(b => { b.classList.remove('added'); b.textContent = 'Compare'; });
+  showView('view-home');
+  updateNav(null);
+}
+
+function goResults(){
+  renderCurated();
+  renderFull();
+  showView('view-results');
+  updateNav('navResults');
+}
+
+/* ---------------- Screen 1: cards ---------------- */
+function diamondSVG(){
+  return `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="#4a55e0">
+    <path d="M3 8L7 3H17L21 8L12 21L3 8Z" stroke-width="1.3" stroke-linejoin="round"/>
+    <path d="M3 8H21M7 3L9 8M17 3L15 8M9 8L12 21M15 8L12 21" stroke-width="0.8" opacity="0.55"/>
+  </svg>`;
+}
+
+let compareSet = [];
+
+function buildCard(d, curated){
+  const card = document.createElement('div');
+  card.className = curated ? 'card' : 'card plain';
+  card.id = 'card-' + d.id;
+  if(compareSet.includes(d.id)) card.classList.add('in-compare');
+
+  const mediaBadge = curated ? `<span class="badge ${d.badgeClass}">${d.badge}</span>` : '';
+  const explainHTML = curated ? `<div class="explain"><span class="q">Why is this recommended?</span>${d.explanation}</div>` : '';
+  const inCompare = compareSet.includes(d.id);
+
+  card.innerHTML = `
+    <div class="card-media">${mediaBadge}${diamondSVG()}</div>
+    <div class="card-body">
+      <div class="spec">${specStr(d)}</div>
+      <div class="price-row"><div class="price">${fmt(d.price)}</div><div class="price-note">${d.cut} cut</div></div>
+      ${explainHTML}
+      <div class="actions">
+        <div class="btn compare ${inCompare ? 'added' : ''}" id="cmpbtn-${d.id}">${inCompare ? 'Added ✓' : 'Compare'}</div>
+        <div class="btn primary" id="viewbtn-${d.id}">View Diamond</div>
+      </div>
+    </div>
+  `;
+  card.querySelector(`#cmpbtn-${d.id}`).addEventListener('click', () => toggleCompare(d.id));
+  card.querySelector(`#viewbtn-${d.id}`).addEventListener('click', () => goPdp(d.id));
+  return card;
+}
+
+function renderCurated(){
+  const grid = document.getElementById('curatedGrid');
+  grid.innerHTML = '';
+  CURATED.forEach(d => grid.appendChild(buildCard(d, true)));
+}
+function renderFull(){
+  const grid = document.getElementById('fullGrid');
+  grid.innerHTML = '';
+  FULL.forEach(d => grid.appendChild(buildCard(d, false)));
+  grid.classList.remove('open');
+  document.getElementById('fullToggleLabel').textContent = 'View more matching diamonds';
+  document.getElementById('fullChev').classList.remove('rot');
+}
+function toggleFullList(){
+  const grid = document.getElementById('fullGrid');
+  const open = !grid.classList.contains('open');
+  grid.classList.toggle('open', open);
+  document.getElementById('fullChev').classList.toggle('rot', open);
+  document.getElementById('fullToggleLabel').textContent = open ? 'Hide additional diamonds' : 'View more matching diamonds';
+}
+
+/* ---------------- Compare selection ---------------- */
+function toggleCompare(id){
+  const idx = compareSet.indexOf(id);
+  if(idx > -1){
+    compareSet.splice(idx, 1);
+  } else {
+    if(compareSet.length >= 3){
+      compareSet.shift(); // drop oldest to make room
+    }
+    compareSet.push(id);
+  }
+  // sync card + button states
+  ALL.forEach(d => {
+    const card = document.getElementById('card-' + d.id);
+    const btn = document.getElementById('cmpbtn-' + d.id);
+    if(!card || !btn) return;
+    const inSet = compareSet.includes(d.id);
+    card.classList.toggle('in-compare', inSet);
+    btn.classList.toggle('added', inSet);
+    btn.textContent = inSet ? 'Added ✓' : 'Compare';
+  });
+  renderCompareBar();
+}
+
+function renderCompareBar(){
+  const bar = document.getElementById('compareBar');
+  const chips = document.getElementById('compareChips');
+  const goBtn = document.getElementById('compareGoBtn');
+  bar.classList.toggle('show', compareSet.length > 0);
+  chips.innerHTML = compareSet.map(id => {
+    const d = findById(id);
+    return `<div class="compare-chip">${specStr(d)} · ${fmt(d.price)} <span class="x" data-id="${id}">✕</span></div>`;
+  }).join('') || '<span class="compare-hint">Select 2–3 diamonds to compare</span>';
+  chips.querySelectorAll('.x').forEach(x => x.addEventListener('click', (e) => toggleCompare(e.target.dataset.id)));
+  goBtn.disabled = compareSet.length < 2;
+  goBtn.textContent = compareSet.length < 2 ? `Select ${2 - compareSet.length} more to compare` : `Compare ${compareSet.length} selected →`;
+}
+
+/* ---------------- Screen 2: Compare ---------------- */
+function goCompare(){
+  if(compareSet.length < 2) return;
+  renderCompareTable();
+  showView('view-compare');
+  updateNav('navCompare');
+}
+
+function renderCompareTable(){
+  const diamonds = compareSet.map(findById);
+  const baseline = diamonds.reduce((min, d) => d.price < min.price ? d : min, diamonds[0]);
+
+  const rows = [
+    { label:'Carat', get:d => d.carat.toFixed(2) + 'ct' },
+    { label:'Cut', get:d => d.cut },
+    { label:'Color', get:d => d.color },
+    { label:'Clarity', get:d => d.clarity },
+    { label:'Price', get:d => fmt(d.price), priceCell:true }
+  ];
+
+  let html = `<table class="ctable"><thead><tr><th></th>`;
+  diamonds.forEach(d => { html += `<th>${specStr(d)}${d.id===baseline.id ? '<div class="baseline-tag">Lowest price</div>' : ''}</th>`; });
+  html += `</tr></thead><tbody>`;
+
+  rows.forEach(r => {
+    html += `<tr><td class="rowlabel">${r.label}</td>`;
+    diamonds.forEach(d => { html += `<td class="${r.priceCell ? 'price-cell' : ''}">${r.get(d)}</td>`; });
+    html += `</tr>`;
+  });
+
+  // "What this means" row
+  html += `<tr class="meaning-row"><td class="rowlabel">What this means</td>`;
+  diamonds.forEach(d => {
+    html += `<td>${tradeoffSentence(d, baseline)}</td>`;
+  });
+  html += `</tr>`;
+
+  // View full details row
+  html += `<tr><td class="rowlabel"></td>`;
+  diamonds.forEach(d => {
+    html += `<td class="view-cell"><div class="btn primary" onclick="goPdp('${d.id}')">View full details</div></td>`;
+  });
+  html += `</tr>`;
+
+  html += `</tbody></table>`;
+  document.getElementById('compareTableWrap').innerHTML = html;
+
+  // Summary panel
+  const mostExpensive = diamonds.reduce((max, d) => d.price > max.price ? d : max, diamonds[0]);
+  document.getElementById('compareSummary').innerHTML = mostExpensive.id === baseline.id
+    ? `<b>Summary</b>All ${diamonds.length} diamonds you're comparing are priced the same — the difference comes down to clarity and color preference rather than budget.`
+    : `<b>Summary</b>${specStr(mostExpensive)} costs ${fmt(mostExpensive.price - baseline.price)} more than ${specStr(baseline)}. ${tradeoffSentence(mostExpensive, baseline, true)}`;
+}
+
+function tradeoffSentence(d, baseline, longForm){
+  if(d.id === baseline.id){
+    return longForm ? '' : 'Your lowest-priced option in this comparison.';
+  }
+  const priceDiff = d.price - baseline.price;
+  const caratDiff = +(d.carat - baseline.carat).toFixed(2);
+  const clarityDiff = (CLARITY_RANK[d.clarity] || 0) - (CLARITY_RANK[baseline.clarity] || 0);
+
+  let parts = [`Costs ${fmt(priceDiff)} more.`];
+  if(caratDiff > 0.01) parts.push(`Adds ${caratDiff}ct.`);
+  if(clarityDiff > 0){
+    parts.push(`Clarity improves from ${baseline.clarity} to ${d.clarity} — ${clarityDiff >= 2 ? 'likely visible under close inspection' : 'unlikely to be noticeable to the naked eye'}.`);
+  } else if(clarityDiff < 0){
+    parts.push(`Clarity steps down from ${baseline.clarity} to ${d.clarity}.`);
+  }
+  return parts.join(' ');
+}
+
+/* ---------------- Screen 3: PDP ---------------- */
+function goPdp(id){
+  const d = findById(id);
+  document.getElementById('pdpMedia').innerHTML = diamondSVG().replace('width="24" height="24"','width="90" height="90"');
+  document.getElementById('pdpSpec').textContent = specStr(d);
+  document.getElementById('pdpPrice').textContent = fmt(d.price);
+  document.getElementById('pdpSpecTable').innerHTML = `
+    <tr><td>Shape</td><td>${d.shape}</td></tr>
+    <tr><td>Carat</td><td>${d.carat.toFixed(2)}ct</td></tr>
+    <tr><td>Cut</td><td>${d.cut}</td></tr>
+    <tr><td>Color</td><td>${d.color}</td></tr>
+    <tr><td>Clarity</td><td>${d.clarity}</td></tr>
+    <tr><td>Certification</td><td>GIA</td></tr>
+  `;
+  const fitText = d.fit || `This diamond matches every filter in your search — ${d.shape.toLowerCase()} shape, ${d.clarity} clarity or better, within your selected budget.`;
+  document.getElementById('pdpFit').innerHTML = `<span class="q">Why this diamond fits your search</span><p>${fitText}</p>`;
+  showView('view-pdp');
+  updateNav('navPdp');
+}
+
+/* ---------------- Screens 4–5: deliberate stubs ---------------- */
+function goSettingStub(){ showView('view-setting-stub'); updateNav('navSetting'); }
+function goCheckoutStub(){ showView('view-checkout-stub'); updateNav(null); }
+</script>
+
+</body>
+</html>
